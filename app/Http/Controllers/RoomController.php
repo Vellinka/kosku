@@ -12,12 +12,12 @@ class RoomController extends Controller
     public function index()
     {
         $rooms = Room::with('images')->latest()->get();
-        return view('admin.rooms.index', compact('rooms'));
+        return view('rooms.index', compact('rooms'));
     }
 
     public function create()
     {
-        return view('admin.rooms.create');
+        return view('rooms.create');
     }
 
     public function store(Request $request)
@@ -57,7 +57,7 @@ class RoomController extends Controller
     public function edit(Room $room)
     {
         $room->load('images');
-        return view('admin.rooms.edit', compact('room'));
+        return view('rooms.edit', compact('room'));
     }
 
     public function update(Request $request, Room $room)

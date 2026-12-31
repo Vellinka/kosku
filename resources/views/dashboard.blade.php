@@ -1,12 +1,39 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
             <h2 class="font-bold text-lg text-slate-900">
                 Ringkasan Kos
                 <span class="text-slate-400 font-medium text-sm ml-1">
                     ({{ \Carbon\Carbon::createFromFormat('Y-m', $monthYear)->translatedFormat('F Y') }})
                 </span>
             </h2>
+
+            <!-- Profil Admin + Tombol Ikon Logout -->
+            <div class="flex items-center gap-3">
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-full bg-indigo-900 text-indigo-100 flex items-center justify-center font-bold text-sm shrink-0 group-hover:bg-indigo-800 transition">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </div>
+                    <div class="leading-tight">
+                        <div class="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition">
+                            {{ Auth::user()->name }}
+                        </div>
+                        <div class="text-xs text-slate-500">
+                            {{ Auth::user()->role === 'admin' ? 'Owner' : ucfirst(Auth::user()->role ?? 'Member') }}
+                        </div>
+                    </div>
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}" class="pl-2 border-l border-slate-200">
+                    @csrf
+                    <button type="submit" title="Logout"
+                        class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
         </div>
     </x-slot>
 
@@ -20,6 +47,9 @@
                     <p class="text-indigo-100 text-sm mt-1">Pantau ketersediaan kamar, tagihan bulanan, dan profit bersih kos dalam satu layar.</p>
                 </div>
                 <div class="flex flex-wrap gap-2.5 shrink-0">
+                    <a href="{{ route('admin.settings.edit') }}" class="bg-white/15 hover:bg-white/25 backdrop-blur px-4 py-2 rounded-xl text-xs font-semibold transition">
+                        Pengaturan Kos
+                    </a>
                     <a href="{{ route('rooms.create') }}" class="bg-white/15 hover:bg-white/25 backdrop-blur px-4 py-2 rounded-xl text-xs font-semibold transition">
                         + Tambah Kamar
                     </a>
