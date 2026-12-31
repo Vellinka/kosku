@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomImage;
 use Illuminate\Http\Request;
@@ -11,7 +10,7 @@ class RoomController extends Controller
 {
     public function index()
     {
-        $rooms = Room::with('images')->latest()->get();
+        $rooms = Room::with('images')->orderBy('room_number')->get();
         return view('rooms.index', compact('rooms'));
     }
 
@@ -23,10 +22,10 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'        => ['required', 'string', 'max:100'],
-            'room_number' => ['nullable', 'string', 'max:50'],
+            'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number'],
+            'type'        => ['required', 'string', 'max:100'],
             'price'       => ['required', 'numeric', 'min:0'],
-            'status'      => ['required', 'in:tersedia,terisi,perbaikan'],
+            'status'      => ['required', 'in:kosong,terisi'],
             'description' => ['nullable', 'string'],
             'images'      => ['nullable', 'array', 'max:5'],
             'images.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -50,7 +49,7 @@ class RoomController extends Controller
             }
         }
 
-        return redirect()->route('admin.rooms.index')
+        return redirect()->route('rooms.index')
             ->with('success', 'Kamar berhasil ditambahkan!');
     }
 
@@ -63,10 +62,10 @@ class RoomController extends Controller
     public function update(Request $request, Room $room)
     {
         $validated = $request->validate([
-            'name'        => ['required', 'string', 'max:100'],
-            'room_number' => ['nullable', 'string', 'max:50'],
+            'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number,' . $room->id],
+            'type'        => ['required', 'string', 'max:100'],
             'price'       => ['required', 'numeric', 'min:0'],
-            'status'      => ['required', 'in:tersedia,terisi,perbaikan'],
+            'status'      => ['required', 'in:kosong,terisi'],
             'description' => ['nullable', 'string'],
             'images'      => ['nullable', 'array', 'max:5'],
             'images.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -94,7 +93,7 @@ class RoomController extends Controller
             }
         }
 
-        return redirect()->route('admin.rooms.index')
+        return redirect()->route('rooms.index')
             ->with('success', 'Data kamar berhasil diperbarui!');
     }
 
