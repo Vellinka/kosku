@@ -1,14 +1,22 @@
+@php
+    $setting = \App\Models\Setting::current();
+    $kosName = $setting->kos_name ?: 'KosKu';
+    $waNumber = $setting->whatsapp_number ?: '6281234567890';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KosKu — Hunian Nyaman & Modern</title>
+    <title>{{ $kosName }} — Hunian Nyaman & Modern</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M7 15.5L16 8l9 7.5M10 14.5V23a1 1 0 001 1h3.5v-5a1 1 0 011-1h1a1 1 0 011 1v5H21a1 1 0 001-1v-8.5' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if($setting->latitude && $setting->longitude)
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    @endif
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
@@ -24,7 +32,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V20.25A.75.75 0 006 21h4.5v-5.25a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75V21H18a.75.75 0 00.75-.75V9.75" />
                     </svg>
                 </div>
-                <span class="text-xl font-extrabold tracking-tight text-slate-900">Kos<span class="text-indigo-600">Ku</span></span>
+                <span class="text-xl font-extrabold tracking-tight text-slate-900">{{ $kosName }}</span>
             </a>
 
             <div class="flex items-center gap-3">
@@ -56,7 +64,7 @@
                 Temukan Kamar Kos yang <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-violet-300">Nyaman & Strategis</span>
             </h1>
             <p class="text-slate-300 max-w-xl mx-auto text-sm md:text-base leading-relaxed mb-8">
-                Cek langsung kamar yang masih tersedia, harga transparan tanpa biaya tersembunyi, dan terhubung langsung ke pemilik lewat WhatsApp.
+                Cek langsung kamar yang masih tersedia di {{ $kosName }}, harga transparan tanpa biaya tersembunyi, dan terhubung langsung ke pemilik lewat WhatsApp.
             </p>
             <a href="#katalog" class="inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-xl text-sm font-bold hover:bg-indigo-50 transition shadow-lg">
                 Lihat Kamar Tersedia
@@ -115,22 +123,32 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse ($rooms as $room)
                 @php
-                    $waNumber = '6281234567890'; // Ganti dengan no WA owner kos
-                    $pesan = "Halo, saya tertarik dengan kamar kos nomor {$room->room_number} ({$room->type}) harga Rp " . number_format($room->price, 0, ',', '.') . "/bulan. Apakah masih tersedia?";
+                    $coverImage = $room->images->where('is_cover', true)->first() ?? $room->images->first();
+                    $pesan = "Halo, saya tertarik dengan kamar kos nomor {$room->room_number} ({$room->type}) di {$kosName} harga Rp " . number_format($room->price, 0, ',', '.') . "/bulan. Apakah masih tersedia?";
                 @endphp
                 <div class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col justify-between hover:shadow-xl hover:shadow-slate-200/60 hover:-translate-y-1 transition-all duration-300">
-                    <!-- Placeholder Visual Kamar -->
-                    <div class="h-44 bg-gradient-to-br from-slate-100 to-indigo-50 relative flex items-center justify-center border-b border-slate-100">
-                        <div class="text-center">
-                            <span class="text-4xl font-extrabold text-indigo-200 group-hover:text-indigo-300 transition">{{ $room->room_number }}</span>
-                            <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mt-1">{{ $room->type }}</p>
-                        </div>
+                    <!-- Foto / Placeholder Visual Kamar -->
+                    <div class="h-44 bg-gradient-to-br from-slate-100 to-indigo-50 relative flex items-center justify-center border-b border-slate-100 overflow-hidden">
+                        @if($coverImage)
+                            <img src="{{ $coverImage->image_path }}" alt="Kamar {{ $room->room_number }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        @else
+                            <div class="text-center">
+                                <span class="text-4xl font-extrabold text-indigo-200 group-hover:text-indigo-300 transition">{{ $room->room_number }}</span>
+                                <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mt-1">{{ $room->type }}</p>
+                            </div>
+                        @endif
+
                         <span class="absolute top-3.5 left-3.5 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white/90 text-indigo-700 shadow-sm">
                             {{ $room->type }}
                         </span>
                         <span class="absolute top-3.5 right-3.5 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-white shadow-sm">
                             Tersedia
                         </span>
+                        @if($room->images->count() > 1)
+                            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-black/60 text-white">
+                                {{ $room->images->count() }} Foto
+                            </span>
+                        @endif
                     </div>
 
                     <div class="p-6 flex-1 flex flex-col justify-between">
@@ -161,11 +179,50 @@
         </div>
     </main>
 
+    <!-- Lokasi Kos (Otomatis muncul jika titik koordinat sudah diatur di Admin) -->
+    @if($setting->latitude && $setting->longitude)
+        <section class="max-w-6xl mx-auto px-5 pb-16">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Lokasi {{ $kosName }}</h2>
+                        @if($setting->address)
+                            <p class="text-sm text-slate-500 mt-0.5">{{ $setting->address }}</p>
+                        @endif
+                    </div>
+                    <a href="https://www.google.com/maps?q={{ $setting->latitude }},{{ $setting->longitude }}" target="_blank"
+                       class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-2 rounded-lg transition">
+                        Buka di Google Maps →
+                    </a>
+                </div>
+                <div id="public-map" class="w-full h-72 rounded-xl border border-slate-200 z-0"></div>
+            </div>
+        </section>
+    @endif
+
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-8 text-center">
-        <p class="text-sm font-bold text-slate-800">Kos<span class="text-indigo-600">Ku</span></p>
-        <p class="text-xs text-slate-400 mt-1">&copy; {{ date('Y') }} KosKu. Semua hak dilindungi.</p>
+        <p class="text-sm font-bold text-slate-800">{{ $kosName }}</p>
+        @if($setting->address)
+            <p class="text-xs text-slate-500 mt-1">{{ $setting->address }}</p>
+        @endif
+        <p class="text-xs text-slate-400 mt-1">&copy; {{ date('Y') }} {{ $kosName }}. Semua hak dilindungi.</p>
     </footer>
+
+    @if($setting->latitude && $setting->longitude)
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+            const lat = {{ $setting->latitude }};
+            const lng = {{ $setting->longitude }};
+            const publicMap = L.map('public-map').setView([lat, lng], 16);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(publicMap);
+            L.marker([lat, lng]).addTo(publicMap)
+                .bindPopup("<b>{{ addslashes($kosName) }}</b>")
+                .openPopup();
+        </script>
+    @endif
 
 </body>
 </html>

@@ -12,4 +12,8 @@ class Room extends Model
     {
         return $this->hasOne(Tenant::class)->where('is_active', true);
     }
+    public function images()
+    {
+        return $this->hasMany(RoomImage::class);
+    }
 }

@@ -25,6 +25,13 @@
             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
+        <!-- Nomor Telepon / WhatsApp -->
+        <div class="mt-4">
+            <x-input-label for="phone" :value="__('Nomor Telepon / WhatsApp')" />
+            <x-text-input id="phone" class="block mt-1 w-full" type="text" name="phone" :value="old('phone')" required placeholder="Contoh: 081234567890" />
+            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+        </div>
+
         <!-- Password -->
         <div>
             <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>

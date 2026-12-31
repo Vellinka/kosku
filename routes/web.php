@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PaymentController;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman Depan Publik (Katalog Kamar Kosong)
 Route::get('/', function () {
-    $rooms = Room::where('status', 'kosong')->orderBy('room_number')->get();
+    $rooms = Room::with('images')->where('status', 'kosong')->orderBy('room_number')->get();
     return view('welcome', compact('rooms'));
 })->name('home');
 
@@ -34,12 +35,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
     Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+    Route::get('/settings', [SettingController::class, 'edit'])->name('admin.settings.edit');
+    Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
+    Route::delete('/room-images/{image}', [RoomController::class, 'deleteImage'])->name('admin.rooms.images.destroy');
 });
 
 // Route Khusus Client (Penghuni / Calon Penyewa)
 Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->group(function () {
     Route::get('/dashboard', function () {
-        $rooms = Room::where('status', 'kosong')->orderBy('room_number')->get();
+        $rooms = Room::with('images')->where('status', 'kosong')->orderBy('room_number')->get();
         return view('client.dashboard', compact('rooms'));
     })->name('dashboard');
 });
