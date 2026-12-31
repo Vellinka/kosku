@@ -1,12 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Data Penghuni</h2>
-            <a href="{{ route('tenants.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">
-                + Tambah Penghuni
-            </a>
-        </div>
-    </x-slot>
+    <div class="flex items-center justify-between gap-4 w-full">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Data Kamar
+        </h2>
+        <a href="{{ route('rooms.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 shrink-0">
+            + Tambah Kamar
+        </a>
+    </div>
+</x-slot>
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">

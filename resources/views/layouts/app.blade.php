@@ -117,18 +117,16 @@
         <!-- Konten Kanan -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Topbar -->
-            <header class="h-16 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-10">
-                <div class="flex items-center gap-3">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
-                    </button>
-                    <div class="flex-1">
-                        @isset($header)
-                            {{ $header }}
-                        @endisset
-                    </div>
-                </div>
-            </header>
+            <header class="h-16 bg-white border-b border-slate-200/80 flex items-center gap-3 px-4 sm:px-6 lg:px-8 sticky top-0 z-10 w-full">
+    <button @click="sidebarOpen = true" class="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+    </button>
+    <div class="flex-1 w-full min-w-0">
+        @isset($header)
+            {{ $header }}
+        @endisset
+    </div>
+</header>
 
             <!-- Main Content -->
             <main class="flex-1">

@@ -22,10 +22,10 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'room_number' => ['required', 'string', 'max:50', 'unique:rooms,room_number'],
-            'type'        => ['required', 'string', 'max:100'],
-            'price'       => ['required', 'numeric', 'min:0'],
-            'status'      => ['required', 'in:kosong,terisi'],
+            'room_number.*'> ['required', 'string', 'max:50', 'unique:rooms,room_number'],
+            'type.*'      => ['required', 'string', 'max:100'],
+            'price.*'    => ['required', 'numeric', 'min:0'],
+            'status.*'    => ['required', 'in:kosong,terisi'],
             'description' => ['nullable', 'string'],
             'images'   => ['required', 'array', 'min:1', 'max:5'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
