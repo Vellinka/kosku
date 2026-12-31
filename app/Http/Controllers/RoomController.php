@@ -27,8 +27,8 @@ class RoomController extends Controller
             'price'       => ['required', 'numeric', 'min:0'],
             'status'      => ['required', 'in:kosong,terisi'],
             'description' => ['nullable', 'string'],
-            'images'      => ['nullable', 'array', 'max:5'],
-            'images.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'images'   => ['required', 'array', 'min:1', 'max:5'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         // Simpan data kamar (kecuali input images)
